@@ -109,9 +109,10 @@ docker rm <name or id>
 ### 挂载文件方式
 1. 启动nginx并挂载文件夹(或文件)
     ```bash
-    docker run -d -p 8082:80  -v ${PWD}/exp2/dist:/usr/share/nginx/html nginx
+    cp -R exp2/* data/
+    docker run -d -p 8082:80  -v ${PWD}/data/dist:/usr/share/nginx/html nginx
     # 或
-    #  docker run -d  -v ${PWD}/exp2/dist/index.html:/usr/share/nginx/html/index.html nginx
+    #  docker run -d -p 8082:80 -v ${PWD}/data/dist/index.html:/usr/share/nginx/html/index.html nginx
     ```
 4. 浏览器访问http://127.0.0.1:8082
 3. 修改dist/index.html
@@ -133,11 +134,12 @@ docker rm <name or id>
     ```
 2. 启动php-fpm容器，并挂载代码到指定目录
     ```bash
-    docker run -d --name php-fpm-svr -v ${PWD}/exp3/php:/app/php --network my_network php:fpm  
+    cp -R exp3/* data/
+    docker run -d --name php-fpm-svr -v ${PWD}/data/php:/app/php --network my_network php:fpm  
     ```
 2. 启动nginx容器，并挂载配置文件和静态文件
     ```bash
-    docker run -d --name nginx-front -v ${PWD}/exp3/nginx_configs/default.conf:/etc/nginx/conf.d/default.conf -v ${PWD}/exp3/dist:/app/dist --network my_network -p 8080:80 nginx 
+    docker run -d --name nginx-front -v ${PWD}/data/nginx_configs/default.conf:/etc/nginx/conf.d/default.conf -v ${PWD}/data/dist:/app/dist --network my_network -p 8080:80 nginx 
     ```
 4. 浏览器访问：http://localhost:8080/api/getCurTime http://localhost:8080/
 
@@ -212,7 +214,8 @@ my_network -[#red,dotted]- cp3
     ```
 4. 启动临时容器，导入数据
     ```sh
-    docker run --rm -ti -v ${PWD}/exp4/exp4.sql:/root/exp4.sql mysql:5.7 bash
+    cp -R exp4/* data/
+    docker run --rm -ti -v ${PWD}/data/exp4.sql:/root/exp4.sql mysql:5.7 bash
     mysql -h<ip> -uroot -p
     # mysql shell
     source /root/exp4.sql
@@ -222,7 +225,7 @@ my_network -[#red,dotted]- cp3
     ```
     或者
     ```sh
-    docker run --rm -ti -v ${PWD}/exp4/exp4.sql:/root/exp4.sql mysql:5.7 mysql -h<ip> -uroot -p
+    docker run --rm -ti -v ${PWD}/data/exp4.sql:/root/exp4.sql mysql:5.7 mysql -h<ip> -uroot -p
     # mysql shell
     source /root/exp4.sql
     quit
@@ -234,11 +237,11 @@ my_network -[#red,dotted]- cp3
 ### 数据持久化
 启动新的mysql容器，指定数据存储目录，并导入数据
 ```sh
-docker run -d --name mysql_svr -e MYSQL_ROOT_PASSWORD=rootpass -v ${PWD}/exp4/mysql_data:/var/lib/mysql mysql:5.7
+docker run -d --name mysql_svr -e MYSQL_ROOT_PASSWORD=rootpass -v ${PWD}/data/mysql_data:/var/lib/mysql mysql:5.7
 # 将mysql容器加入到my_network网络中，以便使用容器名进行访问
 docker network connect my_network mysql_svr
 # 导入数据
-docker run --rm -ti -v ${PWD}/exp4/exp4.sql:/root/exp4.sql --network my_network mysql:5.7 mysql -hmysql_svr -uroot -p
+docker run --rm -ti -v ${PWD}/data/exp4.sql:/root/exp4.sql --network my_network mysql:5.7 mysql -hmysql_svr -uroot -p
 # mysql shell
 source /root/exp4.sql
 quit
@@ -247,42 +250,119 @@ quit
 ```plantuml
 @startuml
 node Docker服务器{
-  node mysql容器 {
-    rectangle rootfs     #aliceblue;line:blue;line.dotted;text:blue{
-      folder "/" as root
-      folder "/" as root
-      folder "/var" as var
-      folder "/usr" as usr
-      folder "..." as other
-      folder "/var/lib/mysql" as var_lib_mysql #aliceblue;line:grey;line.dotted;text:grey
-      folder "/var/lib/..." as var_lib_other
+    node mysql容器 {
+        rectangle rootfs #aliceblue;line:blue;line.dotted;text:blue {
+            folder "/" as root
+            folder "/" as root
+            folder "/var" as var
+            folder "/usr" as usr
+            folder "..." as other
+            folder "/var/lib/mysql" as var_lib_mysql #aliceblue;line:grey;line.dotted;text:grey
+            folder "/var/lib/..." as var_lib_other
 
-      root -- var
-      root -- usr
-      root -- other
-      var -- var_lib_other
-      var -- var_lib_mysql
+            root -- var
+            root -- usr
+            root -- other
+            var -- var_lib_other
+            var -- var_lib_mysql
+        }
     }
-
-  }
-  folder mysql_data
-  mysql_data <--> var_lib_mysql
-
+folder mysql_data
+mysql_data <--> var_lib_mysql
 }
 @enduml
 ```
 
 ### 配置后端访问
-
+1. 为PHP安装mysql驱动
+    ```sh
+    # 进入容器shell
+    docker exec -ti php-fpm-svr bash
+    # 容器内 bash
+    docker-php-ext-install pdo pdo_mysql
+    exit
+    # 重启php-fpm-svr容器
+    docker stop php-fpm-svr
+    docker start php-fpm-svr 
+    ```
+2. 浏览器访问：http://localhost:8080/api/getDbData
 
 # 实验五 创建后端镜像
 ## 目标
-1. 固化程序版本，不再依赖本地文件
+1. 固化程序版本，不再依赖本地文件和容器
+2. 可同时访问新旧版本API
 ## 目的
 1. 掌握Dockerfile基本使用方法
-2. 理解容器镜像结构
+
 ## 实验步骤
-了解在容器中修改文件方法和限制
+1. 修改 data/php/api.php 文件 第23行
+    ```php
+     $response = ['time' => $currentTime, 'version' => '1.0'];
+    ```
+2. 浏览器访问：http://127.0.0.1:8080/api/getCurTime 确认修改已生效
+3. 拷贝Dockerfile
+    ```sh
+    cp exp5/Dockerfile data/php/
+    ```
+4. 构建镜像
+    ```sh
+    cd data/php
+    docker build -t php-fpm-svr:v1.0 .
+    ```
+5. 运行1.0版本镜像
+    ```sh
+    docker run -d --name php-fpm-svr-v1 --network my_network php-fpm-svr:v1.0
+    ```
+6. 修改nginx_configs/default.conf文件，添加如下配置：
+    ```nginx
+    location /api/v1/{
+        if ($uri ~ "^/api/v1/(.*)$") {
+            set $newuri /api/$1;
+        }
+        fastcgi_pass php-fpm-svr-v1:9000; # 新的PHP后端服务地址
+        fastcgi_param SCRIPT_FILENAME /app/php/api.php; 
+        include fastcgi_params;
+        fastcgi_param REQUEST_URI $newuri;
+    }
+    ```
+7. reload nginx使配置生效
+    ```sh
+    docker exec -ti nginx-front nginx -s reload
+    ```
+1. 修改 data/php/api.php 文件 第23行
+    ```php
+     $response = ['time' => $currentTime, 'version' => '1.1'];
+    ```
+8. 分别访问：  
+http://127.0.0.1:8080/api/getCurTime  
+http://127.0.0.1:8080/api/v1/getCurTime
+```plantuml
+@startuml
+agent 浏览器 as br
+node Docker服务器{
+    port "port_8080" as hnp
+    node nginx-front as nginx{
+        portin port_80
+    }
+    node php-fpm-svr as fpm{
+        portin portA_9000
+    }
+    node php-fpm-svr-v1 as fpmv1{
+        portin portB_9000
+    }
+    node mysql_svr as mysql{
+        portin portC_3306
+    }
+    hnp -- port_80
+    nginx -- portB_9000
+    nginx -- portA_9000
+    fpm -- portC_3306
+    fpmv1 -- portC_3306
+}
+br -- hnp
+
+@enduml
+```
 
 # 实验六 自动化构建前端镜像
 ## 目标
@@ -292,7 +372,22 @@ node Docker服务器{
 1. 掌握如何利用容器构建编译环境方法
 2. 掌握Dockerfile高级使用技巧
 ## 实验步骤
-
+1. 运行nodejs容器
+    ```sh
+    docker run -ti --rm -v ${PWD}/data/vuejs:/app node:19 bash
+    ```
+2. 初始化vuejs项目
+    ```sh
+    # 容器shell
+    npm install -g @vue/cli
+    vue create my-vue-app
+    ```
+3. 拷贝vue源文件
+    ```sh
+    cp exp6/vue_src/components/DataTable.vue data/vuejs/my-vue-app/src/components/DataTable.vue 
+    cp exp6/vue_src/App.vue data/vuejs/my-vue-app/src/App.vue
+    ```
+    
 # 实验七 镜像的分发与镜像仓库的使用
 ## 目标
 1. 通过镜像导出、导入实现镜像分发
@@ -300,6 +395,7 @@ node Docker服务器{
 ## 目的
 1. 掌握如何使用镜像私有化镜像仓库
 2. 理解容器化软件分发方式
+2. 理解容器镜像结构
 ## 实验步骤
 
 # 实验八 限制容器使用资源
