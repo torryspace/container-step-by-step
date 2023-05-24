@@ -1,7 +1,7 @@
 # 十个实验熟练掌握Docker
 ## 目标
 1. 用Docker搭建一套三层架构的Web系统（nodejs+PHP+MySQL）
-2. 用Docker进行日常的程序开发、配置和发布
+2. 掌握使用Docker进行日常的程序开发、配置和发布的方法与原理
 ```plantuml
 @startuml
 top to bottom direction
@@ -31,7 +31,7 @@ backend -> db
 1. 安装docker desktop
 2. 克隆git项目:http://git.tmeoa.com/TMEIT/container-step-by-step
 
-# 实验一 启动Nginx服务
+# 实验一 容器基本操作
 ## 目标
 1. 用公共镜像启动一个Nginx服务，并能通过浏览器访问
 ## 目的
@@ -88,9 +88,9 @@ br --> 8080
 docker rm <name or id>
 ```
 
-# 实验二 访问自定义静态文件
+# 实验二 在容器内使用指定文件
 ## 目标
-1. 通过Nginx，用浏览器访问指定的静态文件
+1. 通过容器内Nginx，用浏览器访问指定的静态文件
 ## 目的
 1. 了解如何拷贝本地文件到容器
 1. 了解如何拷贝容器文件到本地
@@ -118,7 +118,7 @@ docker rm <name or id>
 3. 修改dist/index.html
 4. 刷新浏览器
 
-# 实验三 启动后端服务
+# 实验三 容器间通信
 ## 目标
 1. 启动后端服务，通过Nginx转发HTTP请求
 2. 通过客户端访问后端服务
@@ -187,7 +187,7 @@ my_network -[#red,dotted]- cp3
 @enduml
 ```
 
-# 实验四 启动并初始化数据库
+# 实验四 使用临时容器执行任务
 ## 目标
 1. 启动MySQL数据库
 2. 通过MySQL容器初始化数据库
@@ -287,7 +287,7 @@ mysql_data <--> var_lib_mysql
     ```
 2. 浏览器访问：http://localhost:8080/api/getDbData
 
-# 实验五 创建后端镜像
+# 实验五 创建容器镜像
 ## 目标
 1. 固化程序版本，不再依赖本地文件和容器
 2. 可同时访问新旧版本API
@@ -364,7 +364,7 @@ br -- hnp
 @enduml
 ```
 
-# 实验六 自动化构建前端镜像
+# 实验六 自动化编译打包
 ## 目标
 1. 通过Dockerfile构建前端镜像
 2. 前端镜像中只包含必要的静态文件
@@ -372,26 +372,86 @@ br -- hnp
 1. 掌握如何利用容器构建编译环境方法
 2. 掌握Dockerfile高级使用技巧
 ## 实验步骤
-1. 运行nodejs容器
+### 手动编译vuejs
+1. 运行nodejs容器，并初始化vuejs项目
     ```sh
     docker run -ti --rm -v ${PWD}/data/vuejs:/app node:19 bash
-    ```
-2. 初始化vuejs项目
-    ```sh
     # 容器shell
     npm install -g @vue/cli
+    cd /app
     vue create my-vue-app
     ```
 3. 拷贝vue源文件
     ```sh
-    cp exp6/vue_src/components/DataTable.vue data/vuejs/my-vue-app/src/components/DataTable.vue 
-    cp exp6/vue_src/App.vue data/vuejs/my-vue-app/src/App.vue
+    cp -vR exp6/vue_src/* data/vuejs/my-vue-app/src 
     ```
-    
+3. 编译vuejs
+    ```sh
+    # 容器shell
+    npm run build
+    exit
+    ```
+4. 拷贝静态文件
+    ```sh
+    cp -vR data/vuejs/my-vue-app/dist/* data/dist/
+    ```
+5. 浏览器访问： http://127.0.0.1:8080/
+
+### 自动编译打包
+1. 拷贝Dockerfile并构建镜像
+    ```sh
+    cp exp6/Dockerfile data/
+    ```
+2. 制作镜像
+    ```sh
+    cd data 
+    docker build -t front:v1.0 .
+    ```
+3. 运行前端镜像
+    ```sh
+    docker run -d --name front-1.0 -p 8081:80 --network my_network front:v1.0 
+    ```
+4. 浏览器访问： http://127.0.0.1:8081/
+
+```plantuml
+@startuml
+agent 浏览器 as br
+node Docker服务器{
+    port "port_8080" as hnp
+    node nginx-front as nginx{
+        portin portA_80
+    }
+    port "port_8081" as hnp1
+    node nginx-front-v1 as nginxv1{
+        portin portB_80
+    }
+    node php-fpm-svr as fpm{
+        portin portA_9000
+    }
+    node php-fpm-svr-v1 as fpmv1{
+        portin portB_9000
+    }
+    node mysql_svr as mysql{
+        portin portC_3306
+    }
+    hnp -- portA_80
+    hnp1 -- portB_80
+    nginx -- portB_9000
+    nginx -- portA_9000
+    nginxv1 -- portB_9000
+    nginxv1 -- portA_9000
+    fpm -- portC_3306
+    fpmv1 -- portC_3306
+}
+br -- hnp1
+
+@enduml
+```    
+
 # 实验七 镜像的分发与镜像仓库的使用
 ## 目标
 1. 通过镜像导出、导入实现镜像分发
-2. 通过镜像上传、下载到镜像仓库实现镜像分发
+2. 通过镜像上传、下载到镜像仓库实现镜像分发 
 ## 目的
 1. 掌握如何使用镜像私有化镜像仓库
 2. 理解容器化软件分发方式
