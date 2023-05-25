@@ -1,1 +1,5 @@
 docker/data/*
+
+.DS_Store
+
+docker/front-v1.0.tar

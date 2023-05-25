@@ -1,8 +1,8 @@
 # 十个实验熟练掌握Docker
 ## 目标
 1. 用Docker搭建一套三层架构的Web系统（nodejs+PHP+MySQL）
-2. 掌握使用Docker进行日常的程序开发、配置和发布的方法与原理
-```plantuml
+2. 掌握日常使用Docker进行程序开发、配置和发布的方法与原理
+
 @startuml
 top to bottom direction
 
@@ -11,11 +11,13 @@ node front [
     <b>Nginx
     ....
     静态文件
+    (多版本)
 ]
 node backend [
     <b>后端
     ....
     PHP-FPM
+    (多版本)    
 ]
 database db [
     <b>数据库
@@ -26,10 +28,17 @@ br -> front
 front -> backend
 backend -> db
 @enduml
-```
+
 ## 准备
-1. 安装docker desktop
-2. 克隆git项目:http://git.tmeoa.com/TMEIT/container-step-by-step
+1. 安装[docker desktop](https://docs.docker.com/get-docker/)
+2. 克隆git项目: 
+```sh
+git clone http://git.tmeoa.com/TMEIT/container-step-by-step
+```
+3. 切换目录: 
+```sh
+cd ${PWD}/container-step-by-step/docker
+```
 
 # 实验一 容器基本操作
 ## 目标
@@ -67,7 +76,6 @@ docker ps
     docker run -d -p 8080:80 nginx
     ```
 2. 打开浏览器，访问：http://127.0.0.1:8080
-```plantuml
 @startuml
 agent 浏览器 as br
 node Docker服务器{
@@ -81,7 +89,7 @@ node Docker服务器{
 }
 br --> 8080
 @enduml
-```
+
 ### 删除容器
 ```shell
 # 容器停止状态下执行
@@ -143,7 +151,6 @@ docker rm <name or id>
     ```
 4. 浏览器访问：http://localhost:8080/api/getCurTime http://localhost:8080/
 
-```plantuml
 @startuml
 agent 浏览器 as br
 node Docker服务器{
@@ -185,7 +192,6 @@ hn -[#red,dotted]- my_network
 my_network -[#red,dotted]- cp3
 ' nginx -[#blue,dotted]- port4
 @enduml
-```
 
 # 实验四 使用临时容器执行任务
 ## 目标
@@ -247,7 +253,6 @@ source /root/exp4.sql
 quit
 ```
 
-```plantuml
 @startuml
 node Docker服务器{
     node mysql容器 {
@@ -271,7 +276,6 @@ folder mysql_data
 mysql_data <--> var_lib_mysql
 }
 @enduml
-```
 
 ### 配置后端访问
 1. 为PHP安装mysql驱动
@@ -336,7 +340,7 @@ mysql_data <--> var_lib_mysql
 8. 分别访问：  
 http://127.0.0.1:8080/api/getCurTime  
 http://127.0.0.1:8080/api/v1/getCurTime
-```plantuml
+
 @startuml
 agent 浏览器 as br
 node Docker服务器{
@@ -362,7 +366,6 @@ node Docker服务器{
 br -- hnp
 
 @enduml
-```
 
 # 实验六 自动化编译打包
 ## 目标
@@ -413,7 +416,6 @@ br -- hnp
     ```
 4. 浏览器访问： http://127.0.0.1:8081/
 
-```plantuml
 @startuml
 agent 浏览器 as br
 node Docker服务器{
@@ -446,25 +448,111 @@ node Docker服务器{
 br -- hnp1
 
 @enduml
-```    
 
 # 实验七 镜像的分发与镜像仓库的使用
 ## 目标
 1. 通过镜像导出、导入实现镜像分发
 2. 通过镜像上传、下载到镜像仓库实现镜像分发 
 ## 目的
-1. 掌握如何使用镜像私有化镜像仓库
+1. 了解如何使用镜像私有化镜像仓库
 2. 理解容器化软件分发方式
-2. 理解容器镜像结构
+
 ## 实验步骤
+### 镜像导出和导入
+```shell
+#导出镜像
+docker save -o front-v1.0.tar front:v1.0
+# 删除正在运行的容器和镜像
+docker kill front-1.0
+docker rm front-1.0 && docker rmi front:v1.0
+#导入镜像
+docker load -i front-v1.0.tar
+```
+### 利用镜像仓库上传下载镜像
+<i>以腾讯云的个人镜像仓库为例</i>
+
+```shell
+# 登录镜像仓库
+docker login ccr.ccs.tencentyun.com --username=<username>
+# 设置镜像别名
+docker tag front:v1.0 ccr.ccs.tencentyun.com/consbs/front:v1.0
+# 上传镜像
+docker push ccr.ccs.tencentyun.com/consbs/front:v1.0
+# 下载镜像
+docker pull ccr.ccs.tencentyun.com/consbs/front:v1.0
+```
 
 # 实验八 限制容器使用资源
+## 目标
+1. 通过设置参数实现容器最大能使用的CPU和内存资源数量
+## 目的
+1. 了解如何限制容器计算资源使用的方法
+## 实验步骤
+### 限制CPU资源
+1. 启动主机压测程序stress
+```bash
+# 建议设置一个超时时间，防止参数错误将服务器压垮
+docker run --rm -it progrium/stress --cpu 1 --timeout 60s
+# --cpu=1 程序会让一个CPU核心使用率到达100%
+```
+2. 登录docker服务器，用top命令观察stress进程消耗资源
+```sh
+# 打开另一个终端窗口
+# （可选）mac上登录docker服务器
+docker run --rm -it --privileged --pid=host debian nsenter -t 1 -m -u -n -i sh
+top
+# 按pid排序
+N
+# 展开CPU信息
+1
+```
+3. 重新启动stress，并设置CPU=0.5核
+```shell
+# ctl+C 结束原来的street容器，重新启动
+docker run --cpus=0.5 --rm -it progrium/stress  --cpu 1  --timeout 60s
+# --cpus=0.5 限制容器最大可用CPU资源为0.5个
+#
+```
+4. 重复步骤2
+### 限制内存资源
+1. 启动主机压测程序stress
+```bash
+# 建议设置一个超时时间，防止参数错误将服务器压垮
+docker run --rm -it progrium/stress --vm 1 --vm-bytes 256M --timeout 60s
+# --vm 1 --vm-bytes 256M 程序会启动一个进程，申请256MB内存
+```
+2. 登录docker服务器，用top命令观察stress进程消耗资源
+```sh
+# 打开另一个终端窗口
+# （可选）mac上登录docker服务器
+docker run --rm -it --privileged --pid=host debian nsenter -t 1 -m -u -n -i sh
+top
+# 按pid排序
+N
+```
+3. 重新启动stress，并设置CPU=0.5核
+```shell
+# ctl+C 结束原来的street容器，重新启动
+docker run --rm -m 128m -it progrium/stress --vm 1 --vm-bytes 256M --timeout 60s
+# -m 128m 限制容器最大可用内存为128MB
+# 会发现容器由于无法申请到足够的内存，启动后马上退出
+```
 
-# 实验九 问题排查
+# 实验九 利用gitlabCI自动化构建和上传镜像
+## 目标
+1. 通过设置参数实现容器最大能使用的CPU和内存资源数量
+## 目的
+1. 了解如何限制容器计算资源使用的方法
+## 实验步骤
+
+# 实验十 问题排查
 主进程保活
 前台运行
 日志
 启动bash（修改entrypoint）
 
-# 实验十 了解容器技术核心原理（选做）
-### ps\netstat 命令
+
+新增功能，发布部署产品页显示监控大屏
+修复bug，statefulset更新保持ServiceName字段值不变
+优化交互，部署创建后，保持下线状态，直到运行部署
+修复bug，新建k8s集群时，清空原数据
