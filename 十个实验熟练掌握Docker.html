@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>十个实验熟练掌握Docker.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="%E5%8D%81%E4%B8%AA%E5%AE%9E%E9%AA%8C%E7%86%9F%E7%BB%83%E6%8E%8C%E6%8F%A1docker">十个实验熟练掌握Docker</h1>
+<h2 id="%E7%9B%AE%E6%A0%87">目标</h2>
+<ol>
+<li>用Docker搭建一套三层架构的Web系统（nodejs+PHP+MySQL）</li>
+<li>掌握使用Docker进行日常的程序开发、配置和发布的方法与原理</li>
+</ol>
+<img src="http://www.plantuml.com/plantuml/svg/SoWkIImgAStDuIh9Br0eoLT8oYyfoSzLICaiIaqkoSpFu-9AJ4_DAr5ujhN_nVAEfpDNA2GMAoGLSUNbfwGgf1Nb0wMYkHI0m2R9pYyzCwy2pD430Z3ZvToPpneQdqrhVx9x6rSiH5TIOd9sQbuAGj_J2NtFLwz7rHZW4Q3h5k0Br9EIM9AOb5YSgf2IXD3oREg6PxthdkwQZAhBjpAuC0Ue9wb8GTSEuZmkY2E1NAYzN33xWK8fILmEG2RG_m00" alt="uml diagram">
+<h2 id="%E5%87%86%E5%A4%87">准备</h2>
+<ol>
+<li>安装docker desktop</li>
+<li>克隆git项目:http://git.tmeoa.com/TMEIT/container-step-by-step</li>
+</ol>
+<h1 id="%E5%AE%9E%E9%AA%8C%E4%B8%80-%E5%AE%B9%E5%99%A8%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C">实验一 容器基本操作</h1>
+<h2 id="%E7%9B%AE%E6%A0%87">目标</h2>
+<ol>
+<li>用公共镜像启动一个Nginx服务，并能通过浏览器访问</li>
+</ol>
+<h2 id="%E7%9B%AE%E7%9A%84">目的</h2>
+<ol>
+<li>掌握容器的启动、停止和删除操作</li>
+</ol>
+<h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
+<h3 id="%E8%BF%90%E8%A1%8Cnginx">运行nginx</h3>
+<ol>
+<li>前台运行<pre class="hljs"><code><div>docker run nginx
+</div></code></pre>
+</li>
+<li>后台运行<pre class="hljs"><code><div>docker run -d nginx
+</div></code></pre>
+</li>
+</ol>
+<h3 id="%E6%9F%A5%E7%9C%8B%E5%AE%B9%E5%99%A8%E8%BF%90%E8%A1%8C%E7%8A%B6%E5%86%B5">查看容器运行状况</h3>
+<pre class="hljs"><code><div>docker ps
+<span class="hljs-meta">#</span><span class="bash"> 不加参数，查看正在运行的容器</span>
+<span class="hljs-meta">#</span><span class="bash"> -a 查看全部容器，包括已停止的</span>
+</div></code></pre>
+<h3 id="%E5%81%9C%E6%AD%A2%E5%92%8C%E5%90%AF%E5%8A%A8%E5%AE%B9%E5%99%A8">停止和启动容器</h3>
+<pre class="hljs"><code><div><span class="hljs-meta"> #</span><span class="bash"> 停止容器</span>
+ docker stop &lt;name or id&gt;
+<span class="hljs-meta"> #</span><span class="bash"> 强制停止</span>
+<span class="hljs-meta"> #</span><span class="bash"> docker <span class="hljs-built_in">kill</span> &lt;name or id&gt;</span>
+<span class="hljs-meta"> #</span><span class="bash"> 启动容器</span>
+ docker start &lt;name or id&gt;
+</div></code></pre>
+<h3 id="%E6%9A%B4%E9%9C%B2%E5%AE%B9%E5%99%A8%E7%AB%AF%E5%8F%A3">暴露容器端口</h3>
+<ol>
+<li>启动新的nginx容器<pre class="hljs"><code><div>docker run -d -p 8080:80 nginx
+</div></code></pre>
+</li>
+<li>打开浏览器，访问：http://127.0.0.1:8080</li>
+</ol>
+<img src="http://www.plantuml.com/plantuml/svg/SoWkIImgAStDuKfCJyqhKNYsjV_5yewdCrSe91Oh91LnvUMdf2guv2TdfnOzczFxj6iXKAgQIm482lABIXGi32mCm3omEh_qpBoAf-jsmjKWgOFpYrAJInBpqdDI5V90oi7YjM0IP9Y2hguTJBKwaA6WfwS7LLZBbLG4bGOgS4ZDIm4w6m00" alt="uml diagram">
+<h3 id="%E5%88%A0%E9%99%A4%E5%AE%B9%E5%99%A8">删除容器</h3>
+<pre class="hljs"><code><div><span class="hljs-meta">#</span><span class="bash"> 容器停止状态下执行</span>
+docker rm &lt;name or id&gt;
+</div></code></pre>
+<h1 id="%E5%AE%9E%E9%AA%8C%E4%BA%8C-%E5%9C%A8%E5%AE%B9%E5%99%A8%E5%86%85%E4%BD%BF%E7%94%A8%E6%8C%87%E5%AE%9A%E6%96%87%E4%BB%B6">实验二 在容器内使用指定文件</h1>
+<h2 id="%E7%9B%AE%E6%A0%87">目标</h2>
+<ol>
+<li>通过容器内Nginx，用浏览器访问指定的静态文件</li>
+</ol>
+<h2 id="%E7%9B%AE%E7%9A%84">目的</h2>
+<ol>
+<li>了解如何拷贝本地文件到容器</li>
+<li>了解如何拷贝容器文件到本地</li>
+<li>掌握如何挂载本地文件到容器</li>
+</ol>
+<h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
+<h3 id="%E6%96%87%E4%BB%B6%E6%8B%B7%E8%B4%9D%E6%96%B9%E5%BC%8F">文件拷贝方式</h3>
+<ol>
+<li>启动nginx<pre class="hljs"><code><div>docker run -d -p 8081:80 nginx
+</div></code></pre>
+</li>
+<li>拷贝静态文件到容器指定目录<pre class="hljs"><code><div>docker cp dist/ &lt;id or name&gt;:/usr/share/nginx/html/
+</div></code></pre>
+</li>
+<li>浏览器访问http://127.0.0.1:8081</li>
+</ol>
+<h3 id="%E6%8C%82%E8%BD%BD%E6%96%87%E4%BB%B6%E6%96%B9%E5%BC%8F">挂载文件方式</h3>
+<ol>
+<li>启动nginx并挂载文件夹(或文件)<pre class="hljs"><code><div>cp -R exp2/* data/
+docker run -d -p 8082:80  -v <span class="hljs-variable">${PWD}</span>/data/dist:/usr/share/nginx/html nginx
+<span class="hljs-comment"># 或</span>
+<span class="hljs-comment">#  docker run -d -p 8082:80 -v ${PWD}/data/dist/index.html:/usr/share/nginx/html/index.html nginx</span>
+</div></code></pre>
+</li>
+<li>浏览器访问http://127.0.0.1:8082</li>
+<li>修改dist/index.html</li>
+<li>刷新浏览器</li>
+</ol>
+<h1 id="%E5%AE%9E%E9%AA%8C%E4%B8%89-%E5%AE%B9%E5%99%A8%E9%97%B4%E9%80%9A%E4%BF%A1">实验三 容器间通信</h1>
+<h2 id="%E7%9B%AE%E6%A0%87">目标</h2>
+<ol>
+<li>启动后端服务，通过Nginx转发HTTP请求</li>
+<li>通过客户端访问后端服务</li>
+</ol>
+<h2 id="%E7%9B%AE%E7%9A%84">目的</h2>
+<ol>
+<li>理解Docker的容器网络环境</li>
+<li>了解容器间通信方式</li>
+</ol>
+<h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
+<ol>
+<li>创建自定义网络<pre class="hljs"><code><div>docker network create my_network
+<span class="hljs-comment"># 查看现有网络列表</span>
+docker network ls
+</div></code></pre>
+</li>
+<li>启动php-fpm容器，并挂载代码到指定目录<pre class="hljs"><code><div>cp -R exp3/* data/
+docker run -d --name php-fpm-svr -v <span class="hljs-variable">${PWD}</span>/data/php:/app/php --network my_network php:fpm  
+</div></code></pre>
+</li>
+<li>启动nginx容器，并挂载配置文件和静态文件<pre class="hljs"><code><div>docker run -d --name nginx-front -v <span class="hljs-variable">${PWD}</span>/data/nginx_configs/default.conf:/etc/nginx/conf.d/default.conf -v <span class="hljs-variable">${PWD}</span>/data/dist:/app/dist --network my_network -p 8080:80 nginx 
+</div></code></pre>
+</li>
+<li>浏览器访问：http://localhost:8080/api/getCurTime http://localhost:8080/</li>
+</ol>
+<img src="http://www.plantuml.com/plantuml/svg/TPExJiCm58PtFuLL1XOYDPUXOmTcNW2XAebD4ZMnBTSH8DGT8I74Y9Ib0uA93GceU1kIzZ7mfIKNJ0PRv__ZB-VYJ1SYvA8iSX0cc0ZOlDrlds_gnnSOBc340Q48msCQpp5lghlwTYMjQm3b4-UqHF3xVTrKdvklXyswKaTIear6kO0ZjSucuybuP2ocFOvZ4P8anvAVeGJBmytgoNnFnT3mznXQ2hsxLjNJwbAlEjUO4adFC7Vxc8p0cFKPBdISNz66y2m8hoTv1j7DOb1ZSJKZM5nGFc_hRBL_QlMjQZ1Cz2J9o6Nz-h4R5r6X9UK-pJSf-qCOIvbppeeM9mCBBEX9WO7jCzERdBDITpSX9Iema-q8RGl04aGSEgS77ACZH8N0wCpHbqM3_kX00GPgXzRfxV0jLVIXwPBoehp4hMaQFCK4oP_X1m00" alt="uml diagram">
+<h1 id="%E5%AE%9E%E9%AA%8C%E5%9B%9B-%E4%BD%BF%E7%94%A8%E4%B8%B4%E6%97%B6%E5%AE%B9%E5%99%A8%E6%89%A7%E8%A1%8C%E4%BB%BB%E5%8A%A1">实验四 使用临时容器执行任务</h1>
+<h2 id="%E7%9B%AE%E6%A0%87">目标</h2>
+<ol>
+<li>启动MySQL数据库</li>
+<li>通过MySQL容器初始化数据库</li>
+<li>数据持久化</li>
+</ol>
+<h2 id="%E7%9B%AE%E7%9A%84">目的</h2>
+<ol>
+<li>了解如何查找和获取公共镜像版本</li>
+<li>理解容器环境隔离性和临时性</li>
+<li>理解容器存储原理</li>
+</ol>
+<h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
+<h3 id="%E4%B8%B4%E6%97%B6%E5%AE%B9%E5%99%A8">临时容器</h3>
+<ol>
+<li>浏览器访问 hub.docker.com，搜索mysql，进入mysql镜像页面</li>
+<li>下载指定版本镜像<pre class="hljs"><code><div>docker pull mysql:5.7
+<span class="hljs-comment"># 查看镜像列表</span>
+docker images
+</div></code></pre>
+</li>
+<li>启动mysql<pre class="hljs"><code><div>docker run -d -e MYSQL_ROOT_PASSWORD=rootpass mysql:5.7
+<span class="hljs-comment">#查看容器IP</span>
+docker inspect &lt;id or name&gt;
+<span class="hljs-comment"># 或者 docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' &lt;id or name&gt;</span>
+</div></code></pre>
+</li>
+<li>启动临时容器，导入数据<pre class="hljs"><code><div>cp -R exp4/* data/
+docker run --rm -ti -v <span class="hljs-variable">${PWD}</span>/data/exp4.sql:/root/exp4.sql mysql:5.7 bash
+mysql -h&lt;ip&gt; -uroot -p
+<span class="hljs-comment"># mysql shell</span>
+<span class="hljs-built_in">source</span> /root/exp4.sql
+quit
+<span class="hljs-comment"># bash</span>
+<span class="hljs-built_in">exit</span>
+</div></code></pre>
+或者<pre class="hljs"><code><div>docker run --rm -ti -v <span class="hljs-variable">${PWD}</span>/data/exp4.sql:/root/exp4.sql mysql:5.7 mysql -h&lt;ip&gt; -uroot -p
+<span class="hljs-comment"># mysql shell</span>
+<span class="hljs-built_in">source</span> /root/exp4.sql
+quit
+</div></code></pre>
+</li>
+<li>查看容器<pre class="hljs"><code><div>docker ps -a
+</div></code></pre>
+</li>
+</ol>
+<h3 id="%E6%95%B0%E6%8D%AE%E6%8C%81%E4%B9%85%E5%8C%96">数据持久化</h3>
+<p>启动新的mysql容器，指定数据存储目录，并导入数据</p>
+<pre class="hljs"><code><div>docker run -d --name mysql_svr -e MYSQL_ROOT_PASSWORD=rootpass -v <span class="hljs-variable">${PWD}</span>/data/mysql_data:/var/lib/mysql mysql:5.7
+<span class="hljs-comment"># 将mysql容器加入到my_network网络中，以便使用容器名进行访问</span>
+docker network connect my_network mysql_svr
+<span class="hljs-comment"># 导入数据</span>
+docker run --rm -ti -v <span class="hljs-variable">${PWD}</span>/data/exp4.sql:/root/exp4.sql --network my_network mysql:5.7 mysql -hmysql_svr -uroot -p
+<span class="hljs-comment"># mysql shell</span>
+<span class="hljs-built_in">source</span> /root/exp4.sql
+quit
+</div></code></pre>
+<img src="http://www.plantuml.com/plantuml/svg/dL8nRiCm3Dpr2YATRUzD47ZeFmp5ObAZYeLATD6Wo0SAv041kdJBr3qFSjzHcOuS9quzX8Ce74z77g7KaRHKhRKeZK9uClaBsj-lNVtvNUyF7m9yS6MzSQ-w_Zbw55gu2OivoNAb4Qmnj7Jm87MHuq9NEDL5YO_TBLQ62DMKy9qOxQaqiJHQeOL9CW7fMEskyfkqpF3vDg5oBS7dcuGuZhbkw1djlpqINImINadebdaaOsImWvN5pN073Jgk7qO9wkr85s-QHK0K3Um6_Dfbm8VklC99gDThXC1MEy9MjEV90nSp9KcAynLcKJI_UhyLAPRAVxy_" alt="uml diagram">
+<h3 id="%E9%85%8D%E7%BD%AE%E5%90%8E%E7%AB%AF%E8%AE%BF%E9%97%AE">配置后端访问</h3>
+<ol>
+<li>为PHP安装mysql驱动<pre class="hljs"><code><div><span class="hljs-comment"># 进入容器shell</span>
+docker <span class="hljs-built_in">exec</span> -ti php-fpm-svr bash
+<span class="hljs-comment"># 容器内 bash</span>
+docker-php-ext-install pdo pdo_mysql
+<span class="hljs-built_in">exit</span>
+<span class="hljs-comment"># 重启php-fpm-svr容器</span>
+docker stop php-fpm-svr
+docker start php-fpm-svr 
+</div></code></pre>
+</li>
+<li>浏览器访问：http://localhost:8080/api/getDbData</li>
+</ol>
+<h1 id="%E5%AE%9E%E9%AA%8C%E4%BA%94-%E5%88%9B%E5%BB%BA%E5%AE%B9%E5%99%A8%E9%95%9C%E5%83%8F">实验五 创建容器镜像</h1>
+<h2 id="%E7%9B%AE%E6%A0%87">目标</h2>
+<ol>
+<li>固化程序版本，不再依赖本地文件和容器</li>
+<li>可同时访问新旧版本API</li>
+</ol>
+<h2 id="%E7%9B%AE%E7%9A%84">目的</h2>
+<ol>
+<li>掌握Dockerfile基本使用方法</li>
+</ol>
+<h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
+<ol>
+<li>修改 data/php/api.php 文件 第23行<pre class="hljs"><code><div> $response = [<span class="hljs-string">'time'</span> =&gt; $currentTime, <span class="hljs-string">'version'</span> =&gt; <span class="hljs-string">'1.0'</span>];
+</div></code></pre>
+</li>
+<li>浏览器访问：http://127.0.0.1:8080/api/getCurTime 确认修改已生效</li>
+<li>拷贝Dockerfile<pre class="hljs"><code><div>cp exp5/Dockerfile data/php/
+</div></code></pre>
+</li>
+<li>构建镜像<pre class="hljs"><code><div><span class="hljs-built_in">cd</span> data/php
+docker build -t php-fpm-svr:v1.0 .
+</div></code></pre>
+</li>
+<li>运行1.0版本镜像<pre class="hljs"><code><div>docker run -d --name php-fpm-svr-v1 --network my_network php-fpm-svr:v1.0
+</div></code></pre>
+</li>
+<li>修改nginx_configs/default.conf文件，添加如下配置：<pre class="hljs"><code><div><span class="hljs-attribute">location</span> /api/v1/{
+    <span class="hljs-attribute">if</span> (<span class="hljs-variable">$uri</span> <span class="hljs-regexp">~ "^/api/v1/(.*)$")</span> {
+        <span class="hljs-attribute">set</span> <span class="hljs-variable">$newuri</span> /api/<span class="hljs-variable">$1</span>;
+    }
+    <span class="hljs-attribute">fastcgi_pass</span> php-fpm-svr-v1:<span class="hljs-number">9000</span>; <span class="hljs-comment"># 新的PHP后端服务地址</span>
+    <span class="hljs-attribute">fastcgi_param</span> SCRIPT_FILENAME /app/php/api.php; 
+    <span class="hljs-attribute">include</span> fastcgi_params;
+    <span class="hljs-attribute">fastcgi_param</span> REQUEST_URI <span class="hljs-variable">$newuri</span>;
+}
+</div></code></pre>
+</li>
+<li>reload nginx使配置生效<pre class="hljs"><code><div>docker <span class="hljs-built_in">exec</span> -ti nginx-front nginx -s reload
+</div></code></pre>
+</li>
+<li>修改 data/php/api.php 文件 第23行<pre class="hljs"><code><div> $response = [<span class="hljs-string">'time'</span> =&gt; $currentTime, <span class="hljs-string">'version'</span> =&gt; <span class="hljs-string">'1.1'</span>];
+</div></code></pre>
+</li>
+<li>分别访问：<br>
+http://127.0.0.1:8080/api/getCurTime<br>
+http://127.0.0.1:8080/api/v1/getCurTime</li>
+</ol>
+<img src="http://www.plantuml.com/plantuml/svg/SoWkIImgAStDuKfCJyqhKNYsjV_5yewdCrSe91Oh91LnvUMdf2guv2TdfnOzczFxj6iXKAgQIm482lABIXIKG6IyXO65WH98GqPU0LWEh2ilFJElGZUjA1zeB50Ep8LeXMdFp5E0wWSBroBq5cGKwAOLvEeMbnM1z0APM7KwnbiQ6E3Jh5jc2DLVPeZL12Ui9kHM5XVcn4Cj1tEmQdQEDpOsC4FI3FI_WgukYgV0teO98jc68exa3w1JOQ98neCzW2PUovLK11821JgNGsfU2Z0M0G00" alt="uml diagram">
+<h1 id="%E5%AE%9E%E9%AA%8C%E5%85%AD-%E8%87%AA%E5%8A%A8%E5%8C%96%E7%BC%96%E8%AF%91%E6%89%93%E5%8C%85">实验六 自动化编译打包</h1>
+<h2 id="%E7%9B%AE%E6%A0%87">目标</h2>
+<ol>
+<li>通过Dockerfile构建前端镜像</li>
+<li>前端镜像中只包含必要的静态文件</li>
+</ol>
+<h2 id="%E7%9B%AE%E7%9A%84">目的</h2>
+<ol>
+<li>掌握如何利用容器构建编译环境方法</li>
+<li>掌握Dockerfile高级使用技巧</li>
+</ol>
+<h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
+<h3 id="%E6%89%8B%E5%8A%A8%E7%BC%96%E8%AF%91vuejs">手动编译vuejs</h3>
+<ol>
+<li>运行nodejs容器，并初始化vuejs项目<pre class="hljs"><code><div>docker run -ti --rm -v <span class="hljs-variable">${PWD}</span>/data/vuejs:/app node:19 bash
+<span class="hljs-comment"># 容器shell</span>
+npm install -g @vue/cli
+<span class="hljs-built_in">cd</span> /app
+vue create my-vue-app
+</div></code></pre>
+</li>
+<li>拷贝vue源文件<pre class="hljs"><code><div>cp -vR exp6/vue_src/* data/vuejs/my-vue-app/src 
+</div></code></pre>
+</li>
+<li>编译vuejs<pre class="hljs"><code><div><span class="hljs-comment"># 容器shell</span>
+npm run build
+<span class="hljs-built_in">exit</span>
+</div></code></pre>
+</li>
+<li>拷贝静态文件<pre class="hljs"><code><div>cp -vR data/vuejs/my-vue-app/dist/* data/dist/
+</div></code></pre>
+</li>
+<li>浏览器访问： http://127.0.0.1:8080/</li>
+</ol>
+<h3 id="%E8%87%AA%E5%8A%A8%E7%BC%96%E8%AF%91%E6%89%93%E5%8C%85">自动编译打包</h3>
+<ol>
+<li>拷贝Dockerfile并构建镜像<pre class="hljs"><code><div>cp exp6/Dockerfile data/
+</div></code></pre>
+</li>
+<li>制作镜像<pre class="hljs"><code><div><span class="hljs-built_in">cd</span> data 
+docker build -t front:v1.0 .
+</div></code></pre>
+</li>
+<li>运行前端镜像<pre class="hljs"><code><div>docker run -d --name front-1.0 -p 8081:80 --network my_network front:v1.0 
+</div></code></pre>
+</li>
+<li>浏览器访问： http://127.0.0.1:8081/</li>
+</ol>
+<img src="http://www.plantuml.com/plantuml/svg/VP9D2i8m48NtEKLm7qWGH7V-tQDKRLMqQKnhKQHx4SIruCQLNi0ZAHx3oMXhAwbTj9qtV6ychsr7iQlZPJ0dxjYJCNtS3i_BzdwyKZUY0qraEF9eFnpEFFquxU-xCxGsXCAbGXtJchaxJTxaDGDCfC8UKd8ybIlcwn1ieOVb6ytmgSH71mnGJot68ZCMLcUMYDmy4LRxRjaU7TH4CLy5B4gqmU6rOhCMv__WptYeAeVR789rj9Wxd-5OME6UKw_pHW6662XZvT1CD9cO7nNp-Ahv3YMzywCdeehuTWeC73fJ2ujY53zwIWRQIFWLITkJ8_ZXNW00" alt="uml diagram">
+<h1 id="%E5%AE%9E%E9%AA%8C%E4%B8%83-%E9%95%9C%E5%83%8F%E7%9A%84%E5%88%86%E5%8F%91%E4%B8%8E%E9%95%9C%E5%83%8F%E4%BB%93%E5%BA%93%E7%9A%84%E4%BD%BF%E7%94%A8">实验七 镜像的分发与镜像仓库的使用</h1>
+<h2 id="%E7%9B%AE%E6%A0%87">目标</h2>
+<ol>
+<li>通过镜像导出、导入实现镜像分发</li>
+<li>通过镜像上传、下载到镜像仓库实现镜像分发</li>
+</ol>
+<h2 id="%E7%9B%AE%E7%9A%84">目的</h2>
+<ol>
+<li>掌握如何使用镜像私有化镜像仓库</li>
+<li>理解容器化软件分发方式</li>
+<li>理解容器镜像结构</li>
+</ol>
+<h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
+<h1 id="%E5%AE%9E%E9%AA%8C%E5%85%AB-%E9%99%90%E5%88%B6%E5%AE%B9%E5%99%A8%E4%BD%BF%E7%94%A8%E8%B5%84%E6%BA%90">实验八 限制容器使用资源</h1>
+<h1 id="%E5%AE%9E%E9%AA%8C%E4%B9%9D-%E9%97%AE%E9%A2%98%E6%8E%92%E6%9F%A5">实验九 问题排查</h1>
+<p>主进程保活
+前台运行
+日志
+启动bash（修改entrypoint）</p>
+<h1 id="%E5%AE%9E%E9%AA%8C%E5%8D%81-%E4%BA%86%E8%A7%A3%E5%AE%B9%E5%99%A8%E6%8A%80%E6%9C%AF%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86%E9%80%89%E5%81%9A">实验十 了解容器技术核心原理（选做）</h1>
+<h3 id="psnetstat-%E5%91%BD%E4%BB%A4">ps\netstat 命令</h3>
+
+</body>
+</html>

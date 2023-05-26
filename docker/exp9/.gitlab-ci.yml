@@ -1,0 +1,24 @@
+# 自动化任务名称
+docker-build:
+  # 由于自动化任务也是在容器中运行，这里指定运行任务的容器镜像
+  image: docker:latest
+  # 步骤名称
+  stage: build
+  # 在容器中运行docker服务
+  services:
+    - docker:dind
+  # 正式构建镜像前，登录镜像仓库，用于推送镜像
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+  # 执行下面三个shell脚本，CI_COMMIT_REF_SLUG是gitlab预设变量，值为当前commit ID短名称
+  script:
+    - |
+      tag=":$CI_COMMIT_REF_SLUG"
+      echo "Running on branch '$CI_COMMIT_BRANCH': tag = $tag"
+    - docker build -t "$CI_REGISTRY_IMAGE${tag}" .
+    - docker push "$CI_REGISTRY_IMAGE${tag}"
+  # Run this job in a branch where a Dockerfile exists
+  # rules:
+  #   - if: $CI_COMMIT_BRANCH
+  #     exists:
+  #       - Dockerfile
