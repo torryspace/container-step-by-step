@@ -1,3 +1,5 @@
+[toc]
+
 # 十个实验熟练掌握Docker
 ## 目标
 1. 用Docker搭建一套三层架构的Web系统（nodejs+PHP+MySQL）
@@ -53,7 +55,7 @@ cd ${PWD}/container-step-by-step/docker
     ```
 2. 后台运行
     ```shell
-    docker run -d nginx
+    docker run -ti -d nginx
     ```
 ### 查看容器运行状况
 ```shell
@@ -73,7 +75,7 @@ docker ps
 ### 暴露容器端口
 1. 启动新的nginx容器
     ```shell
-    docker run -d -p 8080:80 nginx
+    docker run -ti -d -p 8080:80 nginx
     ```
 2. 打开浏览器，访问：http://127.0.0.1:8080
 @startuml
@@ -107,7 +109,7 @@ docker rm <name or id>
 ### 文件拷贝方式
 1. 启动nginx
     ```bash
-    docker run -d -p 8081:80 nginx
+    docker run -d -ti -p 8081:80 nginx
     ```
 2. 拷贝静态文件到容器指定目录
     ```bash
@@ -118,9 +120,9 @@ docker rm <name or id>
 1. 启动nginx并挂载文件夹(或文件)
     ```bash
     cp -R exp2/* data/
-    docker run -d -p 8082:80  -v ${PWD}/data/dist:/usr/share/nginx/html nginx
+    docker run -d -ti -p 8082:80  -v ${PWD}/data/dist:/usr/share/nginx/html nginx
     # 或
-    #  docker run -d -p 8082:80 -v ${PWD}/data/dist/index.html:/usr/share/nginx/html/index.html nginx
+    #  docker run -d -ti -p 8082:80 -v ${PWD}/data/dist/index.html:/usr/share/nginx/html/index.html nginx
     ```
 4. 浏览器访问http://127.0.0.1:8082
 3. 修改dist/index.html
@@ -143,11 +145,11 @@ docker rm <name or id>
 2. 启动php-fpm容器，并挂载代码到指定目录
     ```bash
     cp -R exp3/* data/
-    docker run -d --name php-fpm-svr -v ${PWD}/data/php:/app/php --network my_network php:fpm  
+    docker run -d -ti --name php-fpm-svr -v ${PWD}/data/php:/app/php --network my_network php:fpm  
     ```
 2. 启动nginx容器，并挂载配置文件和静态文件
     ```bash
-    docker run -d --name nginx-front -v ${PWD}/data/nginx_configs/default.conf:/etc/nginx/conf.d/default.conf -v ${PWD}/data/dist:/app/dist --network my_network -p 8080:80 nginx 
+    docker run -d -ti --name nginx-front -v ${PWD}/data/nginx_configs/default.conf:/etc/nginx/conf.d/default.conf -v ${PWD}/data/dist:/app/dist --network my_network -p 8080:80 nginx 
     ```
 4. 浏览器访问：http://localhost:8080/api/getCurTime http://localhost:8080/
 
@@ -213,7 +215,7 @@ my_network -[#red,dotted]- cp3
     ```
 3. 启动mysql
     ```bash
-    docker run -d -e MYSQL_ROOT_PASSWORD=rootpass mysql:5.7
+    docker run -d -ti -e MYSQL_ROOT_PASSWORD=rootpass mysql:5.7
     #查看容器IP
     docker inspect <id or name>
     # 或者 docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' <id or name>
@@ -243,7 +245,7 @@ my_network -[#red,dotted]- cp3
 ### 数据持久化
 启动新的mysql容器，指定数据存储目录，并导入数据
 ```sh
-docker run -d --name mysql_svr -e MYSQL_ROOT_PASSWORD=rootpass -v ${PWD}/data/mysql_data:/var/lib/mysql mysql:5.7
+docker run -d -ti --name mysql_svr -e MYSQL_ROOT_PASSWORD=rootpass -v ${PWD}/data/mysql_data:/var/lib/mysql mysql:5.7
 # 将mysql容器加入到my_network网络中，以便使用容器名进行访问
 docker network connect my_network mysql_svr
 # 导入数据
@@ -315,7 +317,7 @@ mysql_data <--> var_lib_mysql
     ```
 5. 运行1.0版本镜像
     ```sh
-    docker run -d --name php-fpm-svr-v1 --network my_network php-fpm-svr:v1.0
+    docker run -d -ti --name php-fpm-svr-v1 --network my_network php-fpm-svr:v1.0
     ```
 6. 修改nginx_configs/default.conf文件，添加如下配置：
     ```nginx
@@ -412,7 +414,7 @@ br -- hnp
     ```
 3. 运行前端镜像
     ```sh
-    docker run -d --name front-1.0 -p 8081:80 --network my_network front:v1.0 
+    docker run -d -ti --name front-1.0 -p 8081:80 --network my_network front:v1.0 
     ```
 4. 浏览器访问： http://127.0.0.1:8081/
 
@@ -540,19 +542,56 @@ docker run --rm -m 128m -it progrium/stress --vm 1 --vm-bytes 256M --timeout 60s
 
 # 实验九 利用gitlabCI自动化构建和上传镜像
 ## 目标
-1. 通过设置参数实现容器最大能使用的CPU和内存资源数量
+1. 提交代码后，自动构建镜像并推送至镜像仓库
 ## 目的
-1. 了解如何限制容器计算资源使用的方法
+1. 利用工具实现软件自动容器化过程
 ## 实验步骤
+# 实验九 利用 GitLab CI 自动化构建和上传镜像
+## 实验步骤
+1. 拷贝文件 `.gitlab-ci.yml`和`Dockerfile` 文件到git仓库项目目录下。
+    ```sh
+    cp exp9/.gitlab-ci.yml you-git-project-dir
+    cp exp9/Dockerfile you-git-project-dir
+    ```
+3. 在 GitLab 项目设置中打开 "CI/CD" 设置，找到 "Variables" 部分，并添加 镜像仓库、用户名、密码和镜像这四个变量，变量名称分别为:`CI_REGISTRY` `CI_REGISTRY_USER` `CI_REGISTRY_PASSWORD` `CI_REGISTRY_IMAGE`
+4. 提交代码到 GitLab 仓库。每次提交时，GitLab CI/CD 将自动运行构建流程，构建 Docker 镜像并上传至 GitLab 容器仓库。详细信息可以在GitLab项目的CI/CD--Jobs页面查看。
+
 
 # 实验十 问题排查
-主进程保活
-前台运行
-日志
-启动bash（修改entrypoint）
-
-
-新增功能，发布部署产品页显示监控大屏
-修复bug，statefulset更新保持ServiceName字段值不变
-优化交互，部署创建后，保持下线状态，直到运行部署
-修复bug，新建k8s集群时，清空原数据
+## 目的
+1. 掌握常用容器运行时调试方法
+2. 了解容器运行常见错误
+## 实验步骤
+### 查看镜像或容器详细信息
+```sh
+docker inspect <container/image id or name>
+```
+### 查看容器的标准输出
+```sh
+docker logs <container id or name> -n 10 -f
+# -n <num> 显示最新num行日志
+# -f 自动滚动更新
+```
+### 进入容器运行时控制台
+```sh 
+docker attach <container id or name>
+# ctl+p ctl+q 退出（docker run没有加 -ti 参数无效）
+```
+### 在容器中执行命令
+```sh
+docker exec -ti <container id or name> <command> <args>
+```
+### 无法启动或启动后退出
+分别构建exp10/Dockerfile中注释的两种错误镜像
+```Dockerfile
+# 正常启动 
+CMD [ "nginx", "-g", "daemon off;" ]
+# 错误1：启动脚本中带 &
+# ENTRYPOINT [ "/mystart.sh" ]
+# 错误2：后台运行主程序
+# ENTRYPOINT [ "nginx" ]
+```
+分别启动这两种错误镜像：
+```sh
+docker run -ti <image name>
+```

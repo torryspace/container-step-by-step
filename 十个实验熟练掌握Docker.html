@@ -365,18 +365,26 @@ code {
           : 'default'
     });
   </script>
+<p>[toc]</p>
 <h1 id="%E5%8D%81%E4%B8%AA%E5%AE%9E%E9%AA%8C%E7%86%9F%E7%BB%83%E6%8E%8C%E6%8F%A1docker">十个实验熟练掌握Docker</h1>
 <h2 id="%E7%9B%AE%E6%A0%87">目标</h2>
 <ol>
 <li>用Docker搭建一套三层架构的Web系统（nodejs+PHP+MySQL）</li>
-<li>掌握使用Docker进行日常的程序开发、配置和发布的方法与原理</li>
+<li>掌握日常使用Docker进行程序开发、配置和发布的方法与原理</li>
 </ol>
-<img src="http://www.plantuml.com/plantuml/svg/SoWkIImgAStDuIh9Br0eoLT8oYyfoSzLICaiIaqkoSpFu-9AJ4_DAr5ujhN_nVAEfpDNA2GMAoGLSUNbfwGgf1Nb0wMYkHI0m2R9pYyzCwy2pD430Z3ZvToPpneQdqrhVx9x6rSiH5TIOd9sQbuAGj_J2NtFLwz7rHZW4Q3h5k0Br9EIM9AOb5YSgf2IXD3oREg6PxthdkwQZAhBjpAuC0Ue9wb8GTSEuZmkY2E1NAYzN33xWK8fILmEG2RG_m00" alt="uml diagram">
+<img src="http://www.plantuml.com/plantuml/svg/SoWkIImgAStDuIh9Br0eoLT8oYyfoSzLICaiIaqkoSpFu-9AJ4_DAr5ujhN_nVAEfpDNA2GMAoGLSUNbfwGgf1Nb0wMYkHI0m2R9pYyzCwy2pD430Z3ZvToPpneQdqrhVx9x6rX0u-cIMSyxEvxDMQF95Gin9IanEJirBmLXpjC9VSzNhqSrAC0ZGDSjm1VT310NQ4vAOabYKc9nga9A4iAOPrCtFEjTztJNP5IJV2k32tE0UfAA57Jj85xWWdW4o8MwXGlc9g1GIXAN0v0932C0" alt="uml diagram">
 <h2 id="%E5%87%86%E5%A4%87">准备</h2>
 <ol>
-<li>安装docker desktop</li>
-<li>克隆git项目:http://git.tmeoa.com/TMEIT/container-step-by-step</li>
+<li>安装<a href="https://docs.docker.com/get-docker/">docker desktop</a></li>
+<li>克隆git项目:</li>
 </ol>
+<pre class="hljs"><code><div>git <span class="hljs-built_in">clone</span> http://git.tmeoa.com/TMEIT/container-step-by-step
+</div></code></pre>
+<ol start="3">
+<li>切换目录:</li>
+</ol>
+<pre class="hljs"><code><div><span class="hljs-built_in">cd</span> <span class="hljs-variable">${PWD}</span>/container-step-by-step/docker
+</div></code></pre>
 <h1 id="%E5%AE%9E%E9%AA%8C%E4%B8%80-%E5%AE%B9%E5%99%A8%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C">实验一 容器基本操作</h1>
 <h2 id="%E7%9B%AE%E6%A0%87">目标</h2>
 <ol>
@@ -392,7 +400,7 @@ code {
 <li>前台运行<pre class="hljs"><code><div>docker run nginx
 </div></code></pre>
 </li>
-<li>后台运行<pre class="hljs"><code><div>docker run -d nginx
+<li>后台运行<pre class="hljs"><code><div>docker run -ti -d nginx
 </div></code></pre>
 </li>
 </ol>
@@ -411,7 +419,7 @@ code {
 </div></code></pre>
 <h3 id="%E6%9A%B4%E9%9C%B2%E5%AE%B9%E5%99%A8%E7%AB%AF%E5%8F%A3">暴露容器端口</h3>
 <ol>
-<li>启动新的nginx容器<pre class="hljs"><code><div>docker run -d -p 8080:80 nginx
+<li>启动新的nginx容器<pre class="hljs"><code><div>docker run -ti -d -p 8080:80 nginx
 </div></code></pre>
 </li>
 <li>打开浏览器，访问：http://127.0.0.1:8080</li>
@@ -435,7 +443,7 @@ docker rm &lt;name or id&gt;
 <h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
 <h3 id="%E6%96%87%E4%BB%B6%E6%8B%B7%E8%B4%9D%E6%96%B9%E5%BC%8F">文件拷贝方式</h3>
 <ol>
-<li>启动nginx<pre class="hljs"><code><div>docker run -d -p 8081:80 nginx
+<li>启动nginx<pre class="hljs"><code><div>docker run -d -ti -p 8081:80 nginx
 </div></code></pre>
 </li>
 <li>拷贝静态文件到容器指定目录<pre class="hljs"><code><div>docker cp dist/ &lt;id or name&gt;:/usr/share/nginx/html/
@@ -446,9 +454,9 @@ docker rm &lt;name or id&gt;
 <h3 id="%E6%8C%82%E8%BD%BD%E6%96%87%E4%BB%B6%E6%96%B9%E5%BC%8F">挂载文件方式</h3>
 <ol>
 <li>启动nginx并挂载文件夹(或文件)<pre class="hljs"><code><div>cp -R exp2/* data/
-docker run -d -p 8082:80  -v <span class="hljs-variable">${PWD}</span>/data/dist:/usr/share/nginx/html nginx
+docker run -d -ti -p 8082:80  -v <span class="hljs-variable">${PWD}</span>/data/dist:/usr/share/nginx/html nginx
 <span class="hljs-comment"># 或</span>
-<span class="hljs-comment">#  docker run -d -p 8082:80 -v ${PWD}/data/dist/index.html:/usr/share/nginx/html/index.html nginx</span>
+<span class="hljs-comment">#  docker run -d -ti -p 8082:80 -v ${PWD}/data/dist/index.html:/usr/share/nginx/html/index.html nginx</span>
 </div></code></pre>
 </li>
 <li>浏览器访问http://127.0.0.1:8082</li>
@@ -474,10 +482,10 @@ docker network ls
 </div></code></pre>
 </li>
 <li>启动php-fpm容器，并挂载代码到指定目录<pre class="hljs"><code><div>cp -R exp3/* data/
-docker run -d --name php-fpm-svr -v <span class="hljs-variable">${PWD}</span>/data/php:/app/php --network my_network php:fpm  
+docker run -d -ti --name php-fpm-svr -v <span class="hljs-variable">${PWD}</span>/data/php:/app/php --network my_network php:fpm  
 </div></code></pre>
 </li>
-<li>启动nginx容器，并挂载配置文件和静态文件<pre class="hljs"><code><div>docker run -d --name nginx-front -v <span class="hljs-variable">${PWD}</span>/data/nginx_configs/default.conf:/etc/nginx/conf.d/default.conf -v <span class="hljs-variable">${PWD}</span>/data/dist:/app/dist --network my_network -p 8080:80 nginx 
+<li>启动nginx容器，并挂载配置文件和静态文件<pre class="hljs"><code><div>docker run -d -ti --name nginx-front -v <span class="hljs-variable">${PWD}</span>/data/nginx_configs/default.conf:/etc/nginx/conf.d/default.conf -v <span class="hljs-variable">${PWD}</span>/data/dist:/app/dist --network my_network -p 8080:80 nginx 
 </div></code></pre>
 </li>
 <li>浏览器访问：http://localhost:8080/api/getCurTime http://localhost:8080/</li>
@@ -505,7 +513,7 @@ docker run -d --name php-fpm-svr -v <span class="hljs-variable">${PWD}</span>/da
 docker images
 </div></code></pre>
 </li>
-<li>启动mysql<pre class="hljs"><code><div>docker run -d -e MYSQL_ROOT_PASSWORD=rootpass mysql:5.7
+<li>启动mysql<pre class="hljs"><code><div>docker run -d -ti -e MYSQL_ROOT_PASSWORD=rootpass mysql:5.7
 <span class="hljs-comment">#查看容器IP</span>
 docker inspect &lt;id or name&gt;
 <span class="hljs-comment"># 或者 docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' &lt;id or name&gt;</span>
@@ -532,7 +540,7 @@ quit
 </ol>
 <h3 id="%E6%95%B0%E6%8D%AE%E6%8C%81%E4%B9%85%E5%8C%96">数据持久化</h3>
 <p>启动新的mysql容器，指定数据存储目录，并导入数据</p>
-<pre class="hljs"><code><div>docker run -d --name mysql_svr -e MYSQL_ROOT_PASSWORD=rootpass -v <span class="hljs-variable">${PWD}</span>/data/mysql_data:/var/lib/mysql mysql:5.7
+<pre class="hljs"><code><div>docker run -d -ti --name mysql_svr -e MYSQL_ROOT_PASSWORD=rootpass -v <span class="hljs-variable">${PWD}</span>/data/mysql_data:/var/lib/mysql mysql:5.7
 <span class="hljs-comment"># 将mysql容器加入到my_network网络中，以便使用容器名进行访问</span>
 docker network connect my_network mysql_svr
 <span class="hljs-comment"># 导入数据</span>
@@ -579,7 +587,7 @@ docker start php-fpm-svr
 docker build -t php-fpm-svr:v1.0 .
 </div></code></pre>
 </li>
-<li>运行1.0版本镜像<pre class="hljs"><code><div>docker run -d --name php-fpm-svr-v1 --network my_network php-fpm-svr:v1.0
+<li>运行1.0版本镜像<pre class="hljs"><code><div>docker run -d -ti --name php-fpm-svr-v1 --network my_network php-fpm-svr:v1.0
 </div></code></pre>
 </li>
 <li>修改nginx_configs/default.conf文件，添加如下配置：<pre class="hljs"><code><div><span class="hljs-attribute">location</span> /api/v1/{
@@ -647,7 +655,7 @@ npm run build
 docker build -t front:v1.0 .
 </div></code></pre>
 </li>
-<li>运行前端镜像<pre class="hljs"><code><div>docker run -d --name front-1.0 -p 8081:80 --network my_network front:v1.0 
+<li>运行前端镜像<pre class="hljs"><code><div>docker run -d -ti --name front-1.0 -p 8081:80 --network my_network front:v1.0 
 </div></code></pre>
 </li>
 <li>浏览器访问： http://127.0.0.1:8081/</li>
@@ -661,19 +669,151 @@ docker build -t front:v1.0 .
 </ol>
 <h2 id="%E7%9B%AE%E7%9A%84">目的</h2>
 <ol>
-<li>掌握如何使用镜像私有化镜像仓库</li>
+<li>了解如何使用镜像私有化镜像仓库</li>
 <li>理解容器化软件分发方式</li>
-<li>理解容器镜像结构</li>
 </ol>
 <h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
+<h3 id="%E9%95%9C%E5%83%8F%E5%AF%BC%E5%87%BA%E5%92%8C%E5%AF%BC%E5%85%A5">镜像导出和导入</h3>
+<pre class="hljs"><code><div><span class="hljs-meta">#</span><span class="bash">导出镜像</span>
+docker save -o front-v1.0.tar front:v1.0
+<span class="hljs-meta">#</span><span class="bash"> 删除正在运行的容器和镜像</span>
+docker kill front-1.0
+docker rm front-1.0 &amp;&amp; docker rmi front:v1.0
+<span class="hljs-meta">#</span><span class="bash">导入镜像</span>
+docker load -i front-v1.0.tar
+</div></code></pre>
+<h3 id="%E5%88%A9%E7%94%A8%E9%95%9C%E5%83%8F%E4%BB%93%E5%BA%93%E4%B8%8A%E4%BC%A0%E4%B8%8B%E8%BD%BD%E9%95%9C%E5%83%8F">利用镜像仓库上传下载镜像</h3>
+<p><i>以腾讯云的个人镜像仓库为例</i></p>
+<pre class="hljs"><code><div><span class="hljs-meta">#</span><span class="bash"> 登录镜像仓库</span>
+docker login ccr.ccs.tencentyun.com --username=&lt;username&gt;
+<span class="hljs-meta">#</span><span class="bash"> 设置镜像别名</span>
+docker tag front:v1.0 ccr.ccs.tencentyun.com/consbs/front:v1.0
+<span class="hljs-meta">#</span><span class="bash"> 上传镜像</span>
+docker push ccr.ccs.tencentyun.com/consbs/front:v1.0
+<span class="hljs-meta">#</span><span class="bash"> 下载镜像</span>
+docker pull ccr.ccs.tencentyun.com/consbs/front:v1.0
+</div></code></pre>
 <h1 id="%E5%AE%9E%E9%AA%8C%E5%85%AB-%E9%99%90%E5%88%B6%E5%AE%B9%E5%99%A8%E4%BD%BF%E7%94%A8%E8%B5%84%E6%BA%90">实验八 限制容器使用资源</h1>
-<h1 id="%E5%AE%9E%E9%AA%8C%E4%B9%9D-%E9%97%AE%E9%A2%98%E6%8E%92%E6%9F%A5">实验九 问题排查</h1>
-<p>主进程保活
-前台运行
-日志
-启动bash（修改entrypoint）</p>
-<h1 id="%E5%AE%9E%E9%AA%8C%E5%8D%81-%E4%BA%86%E8%A7%A3%E5%AE%B9%E5%99%A8%E6%8A%80%E6%9C%AF%E6%A0%B8%E5%BF%83%E5%8E%9F%E7%90%86%E9%80%89%E5%81%9A">实验十 了解容器技术核心原理（选做）</h1>
-<h3 id="psnetstat-%E5%91%BD%E4%BB%A4">ps\netstat 命令</h3>
+<h2 id="%E7%9B%AE%E6%A0%87">目标</h2>
+<ol>
+<li>通过设置参数实现容器最大能使用的CPU和内存资源数量</li>
+</ol>
+<h2 id="%E7%9B%AE%E7%9A%84">目的</h2>
+<ol>
+<li>了解如何限制容器计算资源使用的方法</li>
+</ol>
+<h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
+<h3 id="%E9%99%90%E5%88%B6cpu%E8%B5%84%E6%BA%90">限制CPU资源</h3>
+<ol>
+<li>启动主机压测程序stress</li>
+</ol>
+<pre class="hljs"><code><div><span class="hljs-comment"># 建议设置一个超时时间，防止参数错误将服务器压垮</span>
+docker run --rm -it progrium/stress --cpu 1 --timeout 60s
+<span class="hljs-comment"># --cpu=1 程序会让一个CPU核心使用率到达100%</span>
+</div></code></pre>
+<ol start="2">
+<li>登录docker服务器，用top命令观察stress进程消耗资源</li>
+</ol>
+<pre class="hljs"><code><div><span class="hljs-comment"># 打开另一个终端窗口</span>
+<span class="hljs-comment"># （可选）mac上登录docker服务器</span>
+docker run --rm -it --privileged --pid=host debian nsenter -t 1 -m -u -n -i sh
+top
+<span class="hljs-comment"># 按pid排序</span>
+N
+<span class="hljs-comment"># 展开CPU信息</span>
+1
+</div></code></pre>
+<ol start="3">
+<li>重新启动stress，并设置CPU=0.5核</li>
+</ol>
+<pre class="hljs"><code><div><span class="hljs-meta">#</span><span class="bash"> ctl+C 结束原来的street容器，重新启动</span>
+docker run --cpus=0.5 --rm -it progrium/stress  --cpu 1  --timeout 60s
+<span class="hljs-meta">#</span><span class="bash"> --cpus=0.5 限制容器最大可用CPU资源为0.5个</span>
+<span class="hljs-meta">#</span>
+</div></code></pre>
+<ol start="4">
+<li>重复步骤2</li>
+</ol>
+<h3 id="%E9%99%90%E5%88%B6%E5%86%85%E5%AD%98%E8%B5%84%E6%BA%90">限制内存资源</h3>
+<ol>
+<li>启动主机压测程序stress</li>
+</ol>
+<pre class="hljs"><code><div><span class="hljs-comment"># 建议设置一个超时时间，防止参数错误将服务器压垮</span>
+docker run --rm -it progrium/stress --vm 1 --vm-bytes 256M --timeout 60s
+<span class="hljs-comment"># --vm 1 --vm-bytes 256M 程序会启动一个进程，申请256MB内存</span>
+</div></code></pre>
+<ol start="2">
+<li>登录docker服务器，用top命令观察stress进程消耗资源</li>
+</ol>
+<pre class="hljs"><code><div><span class="hljs-comment"># 打开另一个终端窗口</span>
+<span class="hljs-comment"># （可选）mac上登录docker服务器</span>
+docker run --rm -it --privileged --pid=host debian nsenter -t 1 -m -u -n -i sh
+top
+<span class="hljs-comment"># 按pid排序</span>
+N
+</div></code></pre>
+<ol start="3">
+<li>重新启动stress，并设置CPU=0.5核</li>
+</ol>
+<pre class="hljs"><code><div><span class="hljs-meta">#</span><span class="bash"> ctl+C 结束原来的street容器，重新启动</span>
+docker run --rm -m 128m -it progrium/stress --vm 1 --vm-bytes 256M --timeout 60s
+<span class="hljs-meta">#</span><span class="bash"> -m 128m 限制容器最大可用内存为128MB</span>
+<span class="hljs-meta">#</span><span class="bash"> 会发现容器由于无法申请到足够的内存，启动后马上退出</span>
+</div></code></pre>
+<h1 id="%E5%AE%9E%E9%AA%8C%E4%B9%9D-%E5%88%A9%E7%94%A8gitlabci%E8%87%AA%E5%8A%A8%E5%8C%96%E6%9E%84%E5%BB%BA%E5%92%8C%E4%B8%8A%E4%BC%A0%E9%95%9C%E5%83%8F">实验九 利用gitlabCI自动化构建和上传镜像</h1>
+<h2 id="%E7%9B%AE%E6%A0%87">目标</h2>
+<ol>
+<li>提交代码后，自动构建镜像并推送至镜像仓库</li>
+</ol>
+<h2 id="%E7%9B%AE%E7%9A%84">目的</h2>
+<ol>
+<li>利用工具实现软件自动容器化过程</li>
+</ol>
+<h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
+<h1 id="%E5%AE%9E%E9%AA%8C%E4%B9%9D-%E5%88%A9%E7%94%A8-gitlab-ci-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%9E%84%E5%BB%BA%E5%92%8C%E4%B8%8A%E4%BC%A0%E9%95%9C%E5%83%8F">实验九 利用 GitLab CI 自动化构建和上传镜像</h1>
+<h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
+<ol>
+<li>拷贝文件 <code>.gitlab-ci.yml</code>和<code>Dockerfile</code> 文件到git仓库项目目录下。<pre class="hljs"><code><div>cp exp9/.gitlab-ci.yml you-git-project-dir
+cp exp9/Dockerfile you-git-project-dir
+</div></code></pre>
+</li>
+<li>在 GitLab 项目设置中打开 &quot;CI/CD&quot; 设置，找到 &quot;Variables&quot; 部分，并添加 镜像仓库、用户名、密码和镜像这四个变量，变量名称分别为:<code>CI_REGISTRY</code> <code>CI_REGISTRY_USER</code> <code>CI_REGISTRY_PASSWORD</code> <code>CI_REGISTRY_IMAGE</code></li>
+<li>提交代码到 GitLab 仓库。每次提交时，GitLab CI/CD 将自动运行构建流程，构建 Docker 镜像并上传至 GitLab 容器仓库。详细信息可以在GitLab项目的CI/CD--Jobs页面查看。</li>
+</ol>
+<h1 id="%E5%AE%9E%E9%AA%8C%E5%8D%81-%E9%97%AE%E9%A2%98%E6%8E%92%E6%9F%A5">实验十 问题排查</h1>
+<h2 id="%E7%9B%AE%E7%9A%84">目的</h2>
+<ol>
+<li>掌握常用容器运行时调试方法</li>
+<li>了解容器运行常见错误</li>
+</ol>
+<h2 id="%E5%AE%9E%E9%AA%8C%E6%AD%A5%E9%AA%A4">实验步骤</h2>
+<h3 id="%E6%9F%A5%E7%9C%8B%E9%95%9C%E5%83%8F%E6%88%96%E5%AE%B9%E5%99%A8%E8%AF%A6%E7%BB%86%E4%BF%A1%E6%81%AF">查看镜像或容器详细信息</h3>
+<pre class="hljs"><code><div>docker inspect &lt;container/image id or name&gt;
+</div></code></pre>
+<h3 id="%E6%9F%A5%E7%9C%8B%E5%AE%B9%E5%99%A8%E7%9A%84%E6%A0%87%E5%87%86%E8%BE%93%E5%87%BA">查看容器的标准输出</h3>
+<pre class="hljs"><code><div>docker logs &lt;container id or name&gt; -n 10 -f
+<span class="hljs-comment"># -n &lt;num&gt; 显示最新num行日志</span>
+<span class="hljs-comment"># -f 自动滚动更新</span>
+</div></code></pre>
+<h3 id="%E8%BF%9B%E5%85%A5%E5%AE%B9%E5%99%A8%E8%BF%90%E8%A1%8C%E6%97%B6%E6%8E%A7%E5%88%B6%E5%8F%B0">进入容器运行时控制台</h3>
+<pre class="hljs"><code><div>docker attach &lt;container id or name&gt;
+<span class="hljs-comment"># ctl+p ctl+q 退出（docker run没有加 -ti 参数无效）</span>
+</div></code></pre>
+<h3 id="%E5%9C%A8%E5%AE%B9%E5%99%A8%E4%B8%AD%E6%89%A7%E8%A1%8C%E5%91%BD%E4%BB%A4">在容器中执行命令</h3>
+<pre class="hljs"><code><div>docker <span class="hljs-built_in">exec</span> -ti &lt;container id or name&gt; &lt;<span class="hljs-built_in">command</span>&gt; &lt;args&gt;
+</div></code></pre>
+<h3 id="%E6%97%A0%E6%B3%95%E5%90%AF%E5%8A%A8%E6%88%96%E5%90%AF%E5%8A%A8%E5%90%8E%E9%80%80%E5%87%BA">无法启动或启动后退出</h3>
+<p>分别构建exp10/Dockerfile中注释的两种错误镜像</p>
+<pre class="hljs"><code><div><span class="hljs-comment"># 正常启动 </span>
+<span class="hljs-keyword">CMD</span><span class="bash"> [ <span class="hljs-string">"nginx"</span>, <span class="hljs-string">"-g"</span>, <span class="hljs-string">"daemon off;"</span> ]</span>
+<span class="hljs-comment"># 错误1：启动脚本中带 &amp;</span>
+<span class="hljs-comment"># ENTRYPOINT [ "/mystart.sh" ]</span>
+<span class="hljs-comment"># 错误2：后台运行主程序</span>
+<span class="hljs-comment"># ENTRYPOINT [ "nginx" ]</span>
+</div></code></pre>
+<p>分别启动这两种错误镜像：</p>
+<pre class="hljs"><code><div>docker run -ti &lt;image name&gt;
+</div></code></pre>
 
 </body>
 </html>
