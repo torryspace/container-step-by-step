@@ -3,11 +3,9 @@
 docker-build:
   # 由于自动化任务也是在容器中运行，这里指定运行任务的容器镜像
   image: docker:latest
-  # 步骤名称
-  stage: build
   # 在容器中运行docker服务
   variables:
-    CI_DEBUG_SERVICES: "true"
+    DOCKER_HOST: tcp://docker:2375/
   services:
     - docker:dind
   # 正式构建镜像前，登录镜像仓库，用于推送镜像
