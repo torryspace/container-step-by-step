@@ -546,8 +546,6 @@ docker run --rm -m 128m -it progrium/stress --vm 1 --vm-bytes 256M --timeout 60s
 ## 目的
 1. 利用工具实现软件自动容器化过程
 ## 实验步骤
-# 实验九 利用 GitLab CI 自动化构建和上传镜像
-## 实验步骤
 1. 拷贝文件 `.gitlab-ci.yml`和`Dockerfile` 文件到git仓库项目目录下。
     ```sh
     cp exp9/.gitlab-ci.yml you-git-project-dir
